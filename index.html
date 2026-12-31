@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mymuna — Happy New Year 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+  }
+  .greeting {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(7vh, 28px);
+    z-index: 2;
+    padding: 0 16px;
+    text-align: center;
+    color: #ffd5e5;
+    font-family: Georgia, serif;
+    text-shadow: 0 0 10px #ff397f, 0 0 24px #b51655;
+    pointer-events: none;
+  }
+  .greeting .year {
+    display: block;
+    font: 700 clamp(25px, 6vw, 42px) 'Archivo Black', Arial, sans-serif;
+    letter-spacing: 2px;
+    color: #fff0f6;
+  }
+  .greeting .wish {
+    display: block;
+    margin-top: 8px;
+    font-size: clamp(14px, 3.4vw, 20px);
+    letter-spacing: .5px;
+  }
+
+  .letter-btn {
+    position: fixed; top: max(18px, env(safe-area-inset-top)); right: 16px; z-index: 5;
+    border: 1px solid rgba(255,190,215,.55); border-radius: 999px;
+    padding: 11px 16px; color: #fff; background: rgba(90,12,45,.72);
+    font: 600 14px Arial, sans-serif; box-shadow: 0 0 18px rgba(255,55,130,.25);
+    backdrop-filter: blur(8px); cursor: pointer;
+  }
+  .letter-overlay {
+    display: none; position: fixed; inset: 0; z-index: 10; padding: 18px;
+    background: rgba(0,0,0,.78); align-items: center; justify-content: center;
+  }
+  .letter-overlay.open { display: flex; }
+  .letter-card {
+    position: relative; width: min(560px, 100%); max-height: 82vh; overflow: auto;
+    box-sizing: border-box; padding: 28px 22px; border-radius: 22px;
+    color: #4c1930; background: linear-gradient(145deg,#fff8fb,#ffe3ee);
+    box-shadow: 0 18px 70px rgba(255,45,125,.25); font: 16px/1.75 Georgia,serif;
+    overscroll-behavior: contain;
+  }
+  .letter-card h2 { margin: 0 34px 18px 0; color: #a51e55; font-size: 23px; }
+  .letter-card p { margin: 0 0 14px; }
+  .letter-close {
+    position: sticky; float: right; top: 0; margin: -12px -8px 0 10px;
+    border: 0; background: #f8c6d9; color: #7b1740; border-radius: 50%;
+    width: 34px; height: 34px; font-size: 22px; cursor: pointer;
+  }
+
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button class="letter-btn" id="openLetter" type="button">💌 Open Letter</button>
+<div class="letter-overlay" id="letterOverlay" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+  <article class="letter-card">
+    <button class="letter-close" id="closeLetter" type="button" aria-label="Close letter">×</button>
+    <h2 id="letterTitle">Dear My Mymuna, ❤️🥹</h2>
+    <p><strong>Happy New Year, My Love! 🎆🤍</strong></p>
+    <p>জানো Mymuna, নতুন একটা বছর শুরু হচ্ছে, কিন্তু আমার কাছে সবচেয়ে সুন্দর ব্যাপার হলো—এই নতুন বছরের প্রতিটা মুহূর্তে তোমাকে পাশে পাওয়ার ইচ্ছেটা। 🥺❤️</p>
+    <p>গত বছরের অনেক স্মৃতি, অনেক হাসি, একটু রাগ, একটু অভিমান—সবকিছুর মাঝেই তুমি আমার কাছে ভীষণ স্পেশাল হয়ে উঠেছো। তোমার সাথে কথা বলা, তোমার দুষ্টুমি, তোমার রাগ ভাঙানো—সবকিছুই আমার ভীষণ প্রিয়।</p>
+    <p>আমি জানি না নতুন বছর আমাদের জন্য কী কী নিয়ে আসবে, তবে একটা ইচ্ছা আছে—বছর বদলালেও যেন আমাদের সম্পর্কের মায়াটা কখনো না বদলায়। দূরত্ব থাকুক কিংবা অভিমান, দিনশেষে আমরা যেন একে অপরের কাছেই ফিরে আসি। 🫶</p>
+    <p>আর হ্যাঁ, এই বছরেও তোমার রাগ সহ্য করব, অভিমান ভাঙাবো, বিরক্ত করব, আর সুযোগ পেলেই একটু বেশি ভালোবাসব! 🤭❤️</p>
+    <p>তোমার মুখের হাসিটা যেন কখনো হারিয়ে না যায়। তোমার সব স্বপ্ন পূরণ হোক, প্রতিটা দিন সুন্দর কাটুক। আর যখন মন খারাপ হবে, তখন মনে রেখো—কেউ একজন আছে, যে তোমার হাসির কারণ হতে চায়।</p>
+    <p><strong>Thank you for being a beautiful part of my life, Mymuna. 🤍</strong></p>
+    <p>Only yours,<br>Forever yours,<br><strong>Tamim 🖤</strong></p>
+  </article>
+</div>
+<script>
+(function () {
+  const overlay = document.getElementById('letterOverlay');
+  const openBtn = document.getElementById('openLetter');
+  const closeBtn = document.getElementById('closeLetter');
+  openBtn.addEventListener('click', () => overlay.classList.add('open'));
+  closeBtn.addEventListener('click', () => overlay.classList.remove('open'));
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') overlay.classList.remove('open'); });
+})();
+</script>
+
+<div class="greeting" aria-label="Happy New Year 2027 greeting for Mymuna">
+  <span class="year">HAPPY NEW YEAR 2027 ✨</span>
+  <span class="wish">Mymuna, may your year bloom with love, joy &amp; beautiful moments. ❤️</span>
+</div>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W, H, DPR;
+
+  function resizeCanvas() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  // ---- Dusty pink/magenta grain palette (no white, no neon-bright tones) ----
+  const PALETTE = [
+    [110, 14, 46],
+    [140, 18, 56],
+    [168, 28, 74],
+    [190, 40, 92],
+    [212, 55, 112],
+    [230, 78, 132],
+    [242, 105, 152],
+    [250, 140, 172]
+  ];
+  // weighted toward darker/mid tones so bright flecks stay occasional (grainy, not glowing)
+  const WEIGHTS = [14, 18, 18, 16, 13, 10, 7, 4];
+  const WSUM = WEIGHTS.reduce((a, b) => a + b, 0);
+  function pickColor() {
+    let r = Math.random() * WSUM;
+    let idx = 0;
+    for (let i = 0; i < WEIGHTS.length; i++) {
+      if (r < WEIGHTS[i]) { idx = i; break; }
+      r -= WEIGHTS[i];
+    }
+    const c = PALETTE[idx];
+    const m = 0.88 + Math.random() * 0.24; // per-speck brightness noise
+    const rr = Math.min(255, Math.max(0, Math.round(c[0] * m)));
+    const gg = Math.min(255, Math.max(0, Math.round(c[1] * m)));
+    const bb = Math.min(255, Math.max(0, Math.round(c[2] * m)));
+    return `rgb(${rr},${gg},${bb})`;
+  }
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+  }
+
+  // ---- Sample dense fill points from actual rendered text (with fuzzy-edge speckles) ----
+  function samplePointsFromText(word, count) {
+    const off = document.createElement('canvas');
+    off.width = W;
+    off.height = H;
+    const octx = off.getContext('2d');
+    octx.clearRect(0, 0, W, H);
+    octx.fillStyle = '#fff';
+    const fontSize = Math.min(W, H) * 0.16;
+    octx.font = `400 ${fontSize}px 'Poppins', 'Arial Black', Arial, sans-serif`;
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillText(word, W / 2, H / 2);
+    const img = octx.getImageData(0, 0, W, H).data;
+    const interior = [];
+    const edge = [];
+    const step = 1;
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        const idx = (y * W + x) * 4;
+        if (img[idx + 3] > 128) {
+          // detect if near a boundary (cheap 4-neighbor check every few px to save cost)
+          if ((x % 3 === 0) && (y % 3 === 0)) {
+            const li = (y * W + Math.max(0, x - 3)) * 4;
+            const ri = (y * W + Math.min(W - 1, x + 3)) * 4;
+            const ti = (Math.max(0, y - 3) * W + x) * 4;
+            const bi = (Math.min(H - 1, y + 3) * W + x) * 4;
+            if (img[li + 3] < 100 || img[ri + 3] < 100 || img[ti + 3] < 100 || img[bi + 3] < 100) {
+              edge.push({ x, y });
+              continue;
+            }
+          }
+          interior.push({ x, y });
+        }
+      }
+    }
+    shuffleArray(interior);
+    shuffleArray(edge);
+    const result = [];
+    const edgeFraction = 0.16; // portion of particles allowed to scatter fuzzily beyond the edge
+    for (let i = 0; i < count; i++) {
+      const useEdge = Math.random() < edgeFraction && edge.length > 0;
+      const src = useEdge ? edge[i % edge.length] : (interior.length ? interior[i % interior.length] : { x: W / 2, y: H / 2 });
+      let jx = (Math.random() - 0.5) * 1.6;
+      let jy = (Math.random() - 0.5) * 1.6;
+      if (useEdge) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 5.5;
+        jx += Math.cos(ang) * dist;
+        jy += Math.sin(ang) * dist;
+      }
+      result.push({ x: src.x + jx, y: src.y + jy });
+    }
+    return result;
+  }
+
+  // ---- Mathematically filled, symmetrical heart with fuzzy-edge speckles ----
+  function sampleHeartPoints(count) {
+    const scale = Math.min(W, H) * 0.30;
+    const cx = W / 2, cy = H / 2 + scale * 0.06;
+    const interior = [];
+    let attempts = 0;
+    const targetPool = Math.max(count * 2, 6000);
+    while (interior.length < targetPool && attempts < targetPool * 50) {
+      attempts++;
+      const x = Math.random() * 3.2 - 1.6;
+      const y = Math.random() * 3.2 - 1.6;
+      const f = Math.pow(x * x + y * y - 1, 3) - x * x * y * y * y;
+      if (f <= 0) interior.push({ x, y, edge: f > -0.045 });
+    }
+    const core = [];
+    const edge = [];
+    for (const p of interior) {
+      (p.edge ? edge : core).push({ x: cx + p.x * scale, y: cy - p.y * scale });
+    }
+    shuffleArray(core);
+    shuffleArray(edge);
+    const result = [];
+    const edgeFraction = 0.14;
+    for (let i = 0; i < count; i++) {
+      const useEdge = Math.random() < edgeFraction && edge.length > 0;
+      const src = useEdge ? edge[i % edge.length] : (core.length ? core[i % core.length] : { x: cx, y: cy });
+      let jx = (Math.random() - 0.5) * 1.4;
+      let jy = (Math.random() - 0.5) * 1.4;
+      if (useEdge) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 4.5;
+        jx += Math.cos(ang) * dist;
+        jy += Math.sin(ang) * dist;
+      }
+      result.push({ x: src.x + jx, y: src.y + jy });
+    }
+    return result;
+  }
+
+  function sampleScatterPoints(count) {
+    const pts = [];
+    const cx = W / 2, cy = H / 2;
+    const R = Math.min(W, H) * 0.55;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const r = Math.pow(Math.random(), 0.5) * R;
+      pts.push({ x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r });
+    }
+    return pts;
+  }
+
+  function computeParticleCount() {
+    let n = 1800;
+    if (W < 480) n = 1200;
+    else if (Math.max(W, H) > 1400) n = 2200;
+    return n;
+  }
+
+  let particleCount, particles = [];
+  let textPoints = [], heartPoints = [], scatterPoints = [];
+
+  function initParticles() {
+    particleCount = computeParticleCount();
+    textPoints = samplePointsFromText('MYMUNA', particleCount);
+    heartPoints = sampleHeartPoints(particleCount);
+    scatterPoints = sampleScatterPoints(particleCount);
+    particles = [];
+    for (let i = 0; i < particleCount; i++) {
+      const s = scatterPoints[i];
+      particles.push({
+        x: s.x, y: s.y,
+        startX: s.x, startY: s.y,
+        endX: s.x, endY: s.y,
+        settledX: s.x, settledY: s.y,
+        size: 0.9 + Math.random() * 1.5,
+        color: pickColor(),
+        alphaBase: 0.75 + Math.random() * 0.25,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.5 + Math.random() * 1.0,
+        delay: Math.random() * 0.4,
+        arcAmt: (Math.random() - 0.5) * 2 * (Math.min(W, H) * 0.07),
+        jitterAmp: 0.6 + Math.random() * 1.1,
+        jitterPhaseX: Math.random() * Math.PI * 2,
+        jitterPhaseY: Math.random() * Math.PI * 2,
+        jitterSpeedX: 0.4 + Math.random() * 0.6,
+        jitterSpeedY: 0.4 + Math.random() * 0.6
+      });
+    }
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function getShapePoints(name) {
+    if (name === 'text') return textPoints;
+    if (name === 'heart') return heartPoints;
+    return scatterPoints;
+  }
+
+  const steps = [
+    { type: 'morph', to: 'text', duration: 2800 },
+    { type: 'hold', shape: 'text', duration: 2000 },
+    { type: 'morph', to: 'heart', duration: 2400 },
+    { type: 'hold', shape: 'heart', duration: 2000 },
+    { type: 'morph', to: 'text', duration: 2400 },
+    { type: 'hold', shape: 'text', duration: 2000 }
+  ];
+  const loopStart = 2;
+  let stepIndex = 0;
+  let stepStart = 0;
+
+  function beginStep(idx, now) {
+    stepIndex = idx;
+    stepStart = now;
+    const step = steps[stepIndex];
+    if (step.type === 'morph') {
+      const toPts = getShapePoints(step.to);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.startX = p.settledX;
+        p.startY = p.settledY;
+        p.endX = toPts[i].x;
+        p.endY = toPts[i].y;
+      }
+    } else {
+      const pts = getShapePoints(step.shape);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].settledX = pts[i].x;
+        particles[i].settledY = pts[i].y;
+      }
+    }
+  }
+
+  let lastFrame = 0;
+  const frameInterval = 1000 / 30;
+  function animate(now) {
+    if (now - lastFrame < frameInterval) {
+      requestAnimationFrame(animate);
+      return;
+    }
+    lastFrame = now;
+    if (!stepStart) beginStep(0, now);
+    const step = steps[stepIndex];
+    const elapsed = now - stepStart;
+    const progress = Math.min(1, elapsed / step.duration);
+    const t = now / 1000;
+
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      let bx, by;
+      if (step.type === 'morph') {
+        let pp = (progress - p.delay) / (1 - p.delay);
+        pp = Math.max(0, Math.min(1, pp));
+        const e = easeInOutCubic(pp);
+        bx = p.startX + (p.endX - p.startX) * e;
+        by = p.startY + (p.endY - p.startY) * e;
+        const dx = p.endX - p.startX, dy = p.endY - p.startY;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const arc = Math.sin(pp * Math.PI) * p.arcAmt;
+        bx += nx * arc;
+        by += ny * arc;
+        if (pp >= 1) { p.settledX = p.endX; p.settledY = p.endY; }
+      } else {
+        bx = p.settledX;
+        by = p.settledY;
+      }
+      const jx = Math.sin(t * p.jitterSpeedX + p.jitterPhaseX) * p.jitterAmp;
+      const jy = Math.cos(t * p.jitterSpeedY + p.jitterPhaseY) * p.jitterAmp;
+      p.x = bx + jx;
+      p.y = by + jy;
+
+      const twinkle = 0.82 + 0.18 * Math.sin(t * p.twinkleSpeed + p.twinklePhase);
+      ctx.globalAlpha = p.alphaBase * twinkle;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+    }
+    ctx.globalAlpha = 1;
+
+    if (progress >= 1) {
+      let nextIdx = stepIndex + 1;
+      if (nextIdx >= steps.length) nextIdx = loopStart;
+      beginStep(nextIdx, now);
+    }
+
+    if (!document.hidden) requestAnimationFrame(animate);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && started) {
+      lastFrame = 0;
+      requestAnimationFrame(animate);
+    }
+  });
+
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    resizeCanvas();
+    initParticles();
+    stepStart = 0;
+    requestAnimationFrame(animate);
+  }
+
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      if (!started) return;
+      const oldW = W, oldH = H;
+      resizeCanvas();
+      const rx = W / oldW, ry = H / oldH;
+      textPoints = samplePointsFromText('MYMUNA', particleCount);
+      heartPoints = sampleHeartPoints(particleCount);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x *= rx; p.y *= ry;
+        p.settledX *= rx; p.settledY *= ry;
+        p.startX *= rx; p.startY *= ry;
+        p.endX *= rx; p.endY *= ry;
+      }
+    }, 200);
+  });
+
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load("900 100px 'Archivo Black'")
+      .then(() => document.fonts.ready)
+      .then(start)
+      .catch(start);
+    setTimeout(start, 900);
+  } else {
+    start();
+  }
+})();
+</script>
+</body>
+</html>
